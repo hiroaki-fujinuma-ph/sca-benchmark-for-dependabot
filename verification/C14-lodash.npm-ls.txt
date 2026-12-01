@@ -1,0 +1,3 @@
+c14-lodash@1.0.0 /home/sagemaker-user/sca-benchmark-base/controls/npm-fixed/C14-lodash
+└── lodash@4.17.21
+

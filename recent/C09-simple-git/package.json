@@ -1,0 +1,9 @@
+{
+  "name": "c09-simple-git",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SCA benchmark case (intentionally vulnerable/pinned dependency)",
+  "dependencies": {
+    "simple-git": "3.27.0"
+  }
+}

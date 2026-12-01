@@ -1,0 +1,8 @@
+c09-simple-git@1.0.0 /home/sagemaker-user/sca-benchmark-base/recent/C09-simple-git
+└─┬ simple-git@3.27.0
+  ├─┬ @kwsites/file-exists@1.1.1
+  │ └── debug@4.4.3 deduped
+  ├── @kwsites/promise-deferred@1.1.1
+  └─┬ debug@4.4.3
+    └── ms@2.1.3
+

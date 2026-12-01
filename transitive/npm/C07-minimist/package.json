@@ -1,0 +1,9 @@
+{
+  "name": "c07-minimist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SCA benchmark case (intentionally vulnerable/pinned dependency)",
+  "dependencies": {
+    "mkdirp": "0.5.1"
+  }
+}

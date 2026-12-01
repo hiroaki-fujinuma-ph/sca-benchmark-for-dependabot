@@ -1,0 +1,9 @@
+{
+  "name": "c04-lodash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SCA benchmark case (intentionally vulnerable/pinned dependency)",
+  "dependencies": {
+    "lodash": "4.17.20"
+  }
+}

@@ -1,0 +1,4 @@
+com.example.scabench:c02-spring-beans:jar:1.0.0
+\- org.springframework:spring-beans:jar:5.3.17:compile
+   \- org.springframework:spring-core:jar:5.3.17:compile
+      \- org.springframework:spring-jcl:jar:5.3.17:compile

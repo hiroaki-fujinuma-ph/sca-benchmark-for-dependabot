@@ -1,0 +1,4 @@
+c07-minimist@1.0.0 /home/sagemaker-user/sca-benchmark-base/transitive/npm/C07-minimist
+└─┬ mkdirp@0.5.1
+  └── minimist@0.0.8
+

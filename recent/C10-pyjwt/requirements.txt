@@ -1,0 +1,2 @@
+# SCA benchmark C10: intentionally vulnerable pin (CVE-2026-102268). Do not upgrade.
+PyJWT==2.13.0

@@ -1,0 +1,2 @@
+com.example.scabench:c13-freemarker:jar:1.0.0
+\- org.freemarker:freemarker:jar:2.3.35:compile
