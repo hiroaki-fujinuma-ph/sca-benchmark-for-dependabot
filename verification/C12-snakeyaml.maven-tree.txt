@@ -1,21 +1,6 @@
 com.example.scabench:c12-snakeyaml:jar:1.0.0
-\- org.springframework.boot:spring-boot-starter:jar:3.2.0:compile
-   +- org.springframework.boot:spring-boot:jar:3.2.0:compile
-   |  \- org.springframework:spring-context:jar:6.1.1:compile
-   |     +- org.springframework:spring-aop:jar:6.1.1:compile
-   |     +- org.springframework:spring-beans:jar:6.1.1:compile
-   |     +- org.springframework:spring-expression:jar:6.1.1:compile
-   |     \- io.micrometer:micrometer-observation:jar:1.12.0:compile
-   |        \- io.micrometer:micrometer-commons:jar:1.12.0:compile
-   +- org.springframework.boot:spring-boot-autoconfigure:jar:3.2.0:compile
-   +- org.springframework.boot:spring-boot-starter-logging:jar:3.2.0:compile
-   |  +- ch.qos.logback:logback-classic:jar:1.4.11:compile
-   |  |  +- ch.qos.logback:logback-core:jar:1.4.11:compile
-   |  |  \- org.slf4j:slf4j-api:jar:2.0.7:compile
-   |  +- org.apache.logging.log4j:log4j-to-slf4j:jar:2.21.1:compile
-   |  |  \- org.apache.logging.log4j:log4j-api:jar:2.21.1:compile
-   |  \- org.slf4j:jul-to-slf4j:jar:2.0.9:compile
-   +- jakarta.annotation:jakarta.annotation-api:jar:2.1.1:compile
-   +- org.springframework:spring-core:jar:6.1.1:compile
-   |  \- org.springframework:spring-jcl:jar:6.1.1:compile
-   \- org.yaml:snakeyaml:jar:2.2:compile
+\- com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.23.0:compile
+   +- com.fasterxml.jackson.core:jackson-databind:jar:2.23.0:compile
+   |  \- com.fasterxml.jackson.core:jackson-annotations:jar:2.23:compile
+   +- org.yaml:snakeyaml:jar:2.5:compile
+   \- com.fasterxml.jackson.core:jackson-core:jar:2.23.0:compile

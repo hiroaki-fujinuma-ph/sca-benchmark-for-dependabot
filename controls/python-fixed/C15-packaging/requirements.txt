@@ -1,0 +1,2 @@
+# SCA benchmark C15: Negative Control (packaging 25.0, no known vulnerabilities at baseline).
+packaging==25.0
