@@ -1,2 +1,0 @@
-# SCA benchmark C15: fixed-version control for CVE-2026-102268.
-PyJWT==2.14.0

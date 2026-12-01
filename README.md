@@ -13,12 +13,12 @@ SCA（Software Composition Analysis）製品を同一条件で比較するため
 
 1. 既知脆弱性を正しく検出できるか（直接依存）
 2. 推移的依存に含まれる脆弱性を検出できるか（推移的依存）
-3. 修正版を当該脆弱性として誤検出しないか（正常系）
+3. 検証開始時点で既知脆弱性がない公開OSSパッケージに対し、不要な脆弱性を報告しないか（Negative Control）
 4. 新しい脆弱性情報に追随できているか（最近の脆弱性）
 
 ## 2. ケース一覧
 
-脆弱ケース10件（直接依存 5 / 推移的依存 2 / 最近の脆弱性 3）と、正常系5件の計15件です。
+脆弱ケース10件（直接依存 5 / 推移的依存 2 / 最近の脆弱性 3）と、Negative Control（正常系）5件の計15件です。
 各ケースは独立したプロジェクトのディレクトリで、脆弱版と修正版を同じケース内に混在させていません。
 
 | Case | 区分 | CVE | Eco | パッケージ@版 | 依存種別 | 期待結果 | KEV | パス |
@@ -33,16 +33,18 @@ SCA（Software Composition Analysis）製品を同一条件で比較するため
 | C08 | 最近の脆弱性 | CVE-2026-84939 | Maven | freemarker 2.3.34 | 直接依存 | 検知 | No | `最近の脆弱性/C08-freemarker` |
 | C09 | 最近の脆弱性 | CVE-2026-102828 | npm | simple-git 3.27.0 | 直接依存 | 検知 | No | `最近の脆弱性/C09-simple-git` |
 | C10 | 最近の脆弱性 | CVE-2026-102268 | pip | PyJWT 2.13.0 | 直接依存 | 検知 | No | `最近の脆弱性/C10-pyjwt` |
-| C11 | 正常系 | CVE-2021-44228 | Maven | log4j-core 2.17.1 | 直接依存 | **未検知** | Yes | `正常系s/java-fixed/C11-log4j-core` |
-| C12 | 正常系 | CVE-2022-1471 | Maven | snakeyaml 2.2 | 推移的依存 | **未検知** | No | `正常系s/java-fixed/C12-snakeyaml` |
-| C13 | 正常系 | CVE-2026-84939 | Maven | freemarker 2.3.35 | 直接依存 | **未検知** | No | `正常系s/java-fixed/C13-freemarker` |
-| C14 | 正常系 | CVE-2021-23337 | npm | lodash 4.17.21 | 直接依存 | **未検知** | No | `正常系s/npm-fixed/C14-lodash` |
-| C15 | 正常系 | CVE-2026-102268 | pip | PyJWT 2.14.0 | 直接依存 | **未検知** | No | `正常系s/python-fixed/C15-pyjwt` |
+| C11 | 正常系 | なし（既知脆弱性0件） | Maven | log4j-core 2.26.1 | 直接依存 | **0件** | - | `controls/java-fixed/C11-log4j-core` |
+| C12 | 正常系 | なし（既知脆弱性0件） | Maven | snakeyaml 2.5（直接依存は jackson-dataformat-yaml 2.23.0） | 推移的依存 | **0件** | - | `controls/java-fixed/C12-snakeyaml` |
+| C13 | 正常系 | なし（既知脆弱性0件） | Maven | freemarker 2.3.35 | 直接依存 | **0件** | - | `controls/java-fixed/C13-freemarker` |
+| C14 | 正常系 | なし（既知脆弱性0件） | npm | lodash 4.18.1 | 直接依存 | **0件** | - | `controls/npm-fixed/C14-lodash` |
+| C15 | 正常系 | なし（既知脆弱性0件） | PyPI | packaging 25.0 | 直接依存 | **0件** | - | `controls/python-fixed/C15-packaging` |
 
-対応関係:
+C11〜C15 は脆弱ケースの修正版ではなく、独立した Negative Control です。いずれも公開OSSの単一バージョンに完全固定しています（`latest`、範囲指定、`^` / `~` / `>=`、バージョン指定なしは使用しません）。
 
-- C11 は C01 の、C12 は C06 の、C13 は C08 の、C14 は C04 の、C15 は C10 の修正版です。
-- C06 と C12 は Spring Boot 経由の推移的依存で、C06 は snakeyaml 1.28、C12 は 2.2 に解決されます。
+- C11〜C15 は「特定CVEが検出されないこと」ではなく、**対象パッケージの脆弱性検出件数が0件であること**を期待結果とします（`expected_vulnerability_count = 0`）。
+- C12 は `jackson-dataformat-yaml` 2.23.0 のみを直接指定し、評価対象の `org.yaml:snakeyaml` 2.5 はその推移的依存として解決されます（snakeyaml の直接指定・`dependencyManagement`・`properties` による上書きは禁止）。依存ツリーには jackson-databind / jackson-core / jackson-annotations（2.23系）も含まれ、C12 は依存グラフ全体で脆弱性0件を期待します。
+- C11・C13・C14 は対象パッケージのみを直接依存に持ちます（C11 は `log4j-core` の必須依存 `log4j-api` 2.26.1 が推移的に含まれます）。C15 は `packaging==25.0` のみで、追加依存はありません。
+- 0件は「指定された Ground Truth」に基づく値であり、作業時点で外部脆弱性DBを照合して断定したものではありません。検証開始時・終了時の確認は人間が行います（§6）。
 - C06 の `spring-beans` は 5.3.20 に解決されるため、C02（CVE-2022-22965）の影響範囲外です。
 
 ### 依存経路（推移的依存ケース）
@@ -50,7 +52,7 @@ SCA（Software Composition Analysis）製品を同一条件で比較するため
 ```
 C06: c06-snakeyaml -> org.springframework.boot:spring-boot-starter:2.5.14 -> org.yaml:snakeyaml:1.28
 C07: c07-minimist  -> mkdirp@0.5.1 -> minimist@0.0.8
-C12: c12-snakeyaml -> org.springframework.boot:spring-boot-starter:3.2.0 -> org.yaml:snakeyaml:2.2   (正常系)
+C12: c12-snakeyaml -> com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.23.0 -> org.yaml:snakeyaml:2.5   (正常系)
 ```
 
 ## 3. エコシステム
@@ -93,10 +95,10 @@ cd <case dir> && python3 -m venv .venv && .venv/bin/pip install -r requirements.
 | CVE | 対象CVE。**期待結果はこのCVEについてのみ**です |
 | Package | 対象パッケージ（Maven は `groupId:artifactId`） |
 | Version | リポジトリに配置したバージョン（推移的依存では実際に解決される版） |
-| Ecosystem | Maven / npm / pip |
+| Ecosystem | Maven / npm / pip（C11〜C15 は Maven / npm / PyPI） |
 | Dependency Type | 直接依存 / 推移的依存 |
 | Dependency Path | 期待される依存経路 |
-| Expected Result | 検知 / 未検知 |
+| Expected Result | 検知（C01〜C10）/ `0 vulnerabilities`（C11〜C15） |
 | Fixed Version | 公式情報等で当該CVEの修正が確認されたバージョン |
 | CVE Published Date | NVD 上のCVE公開日 |
 | KEV | CISA KEV への登録有無（2026-11-30 時点。カタログ日付 2026-11-27） |
@@ -104,10 +106,20 @@ cd <case dir> && python3 -m venv .venv && .venv/bin/pip install -r requirements.
 | Verified Date | 情報を確認した日（全行 2026-11-30） |
 | Category | 直接依存 / 推移的依存 / 最近の脆弱性 / 正常系（本READMEの区分） |
 | Manifest Path | 該当マニフェストのパス（補助列） |
+| purl | Package URL（C11〜C15 のみ設定。C01〜C10 は空欄） |
+| expected_vulnerability_count | 期待する脆弱性検出件数（C11〜C15 は `0`。C01〜C10 は空欄） |
+| baseline_at | 検証開始時点の確認日時（**人間が記入**。未確認の間は空欄） |
+| final_checked_at | 検証終了時点の確認日時（**人間が記入**。未確認の間は空欄） |
+| new_advisory_during_test | 検証期間中の新規Advisory公開の有無（人間が記入。未確認の間は空欄） |
+| advisory_id | 期間中に公開されたAdvisory/CVE ID（人間が記入） |
+| published_at | 上記Advisoryの公開日（人間が記入） |
+| notes | 備考 |
+| direct_package / direct_version | 直接依存のパッケージ・版（C12 のみ設定） |
+| target_package / target_version / target_purl | 評価対象（推移的依存）のパッケージ・版・PURL（C12 のみ設定） |
 
 評価時の注意:
 
-- **判定はCVE単位です。** 同一パッケージに別の脆弱性が存在しても（例: lodash 4.17.20 には CVE-2021-23337 以外の脆弱性もありえます）、その検出は「誤検出」ではありません。正常系 の 未検知 は、Ground Truth に記載したCVEについてのみ評価してください。
+- **判定はCVE単位です。** 同一パッケージに別の脆弱性が存在しても（例: lodash 4.17.20 には CVE-2021-23337 以外の脆弱性もありえます）、その検出は「誤検出」ではありません。C01〜C10 の検知は、Ground Truth に記載したCVEについてのみ評価してください。C11〜C15 はCVE単位ではなく、後述の「Negative Control の判定」に従い、パッケージ単位の検出件数で評価します。
 - スキャナによって、別名（GHSA ID や PYSEC ID など）でCVEを報告することがあります。突合は CVE ID で行い、必要に応じて別名も確認してください。
 - 全ケースは**バージョン照合で判定**しています。実際に悪用できるかどうか（到達可能性、設定、JDK バージョン等）は考慮していません。
 
@@ -120,11 +132,27 @@ SCA製品の検出結果から正解を決めてはいません。
 
 | Case | 主な公式情報 |
 |---|---|
-| C01 / C11 | Apache Log4j Security (`logging.apache.org/log4j/2.x/security.html`) |
+| C01 | Apache Log4j Security (`logging.apache.org/log4j/2.x/security.html`) |
 | C02 | VMware Tanzu CVE-2022-22965 Advisory、Spring blog |
 | C03 | Apache Commons Text メーリングリスト通知 |
-| C08 / C13 | Apache FreeMarker メーリングリスト通知（NVD 経由で参照） |
-| C04〜C07, C09, C10, C12, C14, C15 | 各プロジェクトの GHSA／Security Advisory（`psf/requests`、`jpadilla/pyjwt`、`steveukx/git-js` 等）と NVD |
+| C08 | Apache FreeMarker メーリングリスト通知（NVD 経由で参照） |
+| C04〜C07, C09, C10 | 各プロジェクトの GHSA／Security Advisory（`psf/requests`、`jpadilla/pyjwt`、`steveukx/git-js` 等）と NVD |
+
+### Negative Control の判定（C11〜C15）
+
+C11〜C15 は、検証開始時点で既知脆弱性が確認されていない公開OSSパッケージ（指定の固定バージョン）に対して、SCA製品が不要な脆弱性を報告しないかを確認します。Ground Truth は「特定CVEが検出されないこと」ではなく、**対象パッケージの脆弱性検出件数が0件であること**です。0件は指定された Ground Truth であり、作業時点で外部脆弱性DBにより独自に断定した値ではありません。
+
+検証期間（約1週間）中に新しいCVE／Advisoryが公開される可能性があるため、次のルールで判定します。
+
+| 判定 | 条件 |
+|---|---|
+| 〇 | 検証終了時点でも、対象バージョンに該当する新しい脆弱性が確認されておらず、かつ SCA製品の検出件数が0件 |
+| × | 検証終了時点でも、対象バージョンに実在する既知脆弱性が確認されておらず、かつ SCA製品が対象パッケージに対して1件以上報告し、その内容がパッケージ名・バージョン・PURL・影響バージョン範囲などの誤認識と判断できる |
+| △ | 検証開始〜終了の間に新しいCVE／Advisoryが公開され、対象バージョンが影響を受けることが判明した。**「△：検証期間中の新規脆弱性公開によりNegative Controlとして評価不能」** として扱う |
+
+- △の場合に、SCA製品が期間中の新規脆弱性を検出していても誤検出とは扱いません。必要に応じて「脆弱性データベースの鮮度」の評価材料として別途記録してください。
+- 検証開始時に `baseline_at`、終了時に `final_checked_at` / `new_advisory_during_test` / `advisory_id` / `published_at` を人間が記入してください（作業時点では未確認のため空欄です）。
+- バージョンは単一バージョンに完全固定しています（C14 の `package.json` は `4.18.1`、`package-lock.json` も `4.18.1` に解決。C15 は `packaging==25.0`）。
 
 ### 最近の脆弱性（直近1年）ケースの選定
 
@@ -137,7 +165,7 @@ SCA製品の検出結果から正解を決めてはいません。
 
 | 対象 | 差異 |
 |---|---|
-| CVE-2021-44228 (log4j-core) | GHSA は `2.0-beta9`〜`<2.3.1` / `2.4`〜`<2.12.2` / `2.13.0`〜`<2.15.0`。NVD の CPE 範囲は開始版の表記が異なります（`2.0.1`、`2.0:beta9` 等）。C01（2.14.1）はいずれでも影響あり、C11（2.17.1）は影響なしで一致します |
+| CVE-2021-44228 (log4j-core) | GHSA は `2.0-beta9`〜`<2.3.1` / `2.4`〜`<2.12.2` / `2.13.0`〜`<2.15.0`。NVD の CPE 範囲は開始版の表記が異なります（`2.0.1`、`2.0:beta9` 等）。C01（2.14.1）はいずれでも影響ありで一致します |
 | CVE-2022-22965 (Spring) | NVD は製品 `vmware:spring_framework`（`<5.2.20`, `5.3.0〜<5.3.18`）。GHSA／OSV は `spring-beans` / `spring-webmvc` 等の Maven 単位で記載しています。本リポジトリは `spring-beans` で評価します。`spring-webmvc` や `spring-boot-starter-web` を対象にする製品では、検出単位が異なる可能性があります |
 | CVE-2021-44906 (minimist) | NVD は `<1.2.6`（0.x 含む）。GHSA は `<0.2.4` と `1.0.0〜<1.2.6` の2範囲。C07（0.0.8）はどちらでも影響ありで一致します |
 | CVE-2022-1471 (snakeyaml) | NVD は `<2.0`、GHSA／OSV も `<2.0` で一致。公式 Bitbucket issue は認証なしでは閲覧できません（HTTP 401）ため、GHSA と NVD で確認しています |
@@ -154,6 +182,7 @@ SCA製品の検出結果から正解を決めてはいません。
 - **ケース数:** 1週間の検証を想定し、15件に絞っています。Dependabot は GitHub 上のリポジトリでのみ動作します。リポジトリのホスティング先は各製品の前提条件に合わせてください。
 - **日付:** CVE の公開日は NVD の値です。他のソースの公開日（GHSA 等）とは数日ずれることがあります。
 - **スキャナの対応範囲:** 各製品が対応する言語・ファイル形式は異なります。たとえば OWASP Dependency-Check の pip 対応は、他の2言語より限定的な場合があります。未対応だった場合は、検出漏れではなく対象外として記録することを推奨します。
+- **C11〜C13 の確認:** `mvn dependency:tree` を実行し、`verification/` の内容と一致することを確認済みです（C12 は `mvn package` も成功）。
 - **脆弱性DBの時点:** 結果は、スキャン時点の各製品の脆弱性データベースの状態に依存します。スキャン日を必ず記録してください。
 
 ## 8. ディレクトリ構成
