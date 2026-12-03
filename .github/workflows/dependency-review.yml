@@ -1,0 +1,22 @@
+# GitHub Dependency Review(SCA) 用
+# PR の作成・更新(opened / synchronize / reopened)で自動実行する。PR で追加・更新された依存だけを見る
+# 対象リポジトリの .github/workflows/dependency-review.yml として配置する
+# 前提: Dependency graph が有効であること(public リポジトリは既定で有効)。private は GitHub Code Security が必要
+name: dependency-review
+on:
+  pull_request:
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          # 指摘が出たらジョブを失敗させる重大度の下限(low / moderate / high / critical)。
+          # 失敗させたくない場合は、次の1行を fail-on-severity ごと消し、代わりに warn-only: true を指定する
+          fail-on-severity: high
+          # 結果を PR のコメントに載せる(always / on-failure / never)
+          comment-summary-in-pr: always
