@@ -1,0 +1,35 @@
+# Maven の推移的依存を GitHub の Dependency graph に送る(Dependabot Alerts の再測定用)
+# 標準の設定では、親POM経由の推移的依存(C06 の snakeyaml など)が graph に入らないため、mvn で解決した依存ツリーを送る
+name: maven-dependency-submission
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - vulnerable/java/C01-log4j-core
+          - vulnerable/java/C02-spring-beans
+          - vulnerable/java/C03-commons-text
+          - transitive/java/C06-snakeyaml
+          - recent/C08-freemarker
+          - controls/java-fixed/C11-log4j-core
+          - controls/java-fixed/C12-snakeyaml
+          - controls/java-fixed/C13-freemarker
+          - verification-extra
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: advanced-security/maven-dependency-submission-action@v6
+        with:
+          directory: ${{ matrix.dir }}
+          correlator: ${{ matrix.dir }}
