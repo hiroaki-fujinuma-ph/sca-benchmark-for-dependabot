@@ -9,3 +9,4 @@
 - `results/alerts_final_check.json`: 終了時点の確認(2026-12-03 12:35 JST、104件)。判定は `judge_final_check.tsv`。
 - `.github/workflows/maven-dependency-submission.yml`: Maven の推移的依存を Dependency graph に送るワークフロー。
 - `verification-extra/pom.xml`: 動作確認用(CVE-2024-38816、CVE-2025-48924)。ベンチマークの15ケースとは無関係。
+- `results/alerts_template_trial.json`: CI/CDテンプレートの導入手順を、まっさらなリポジトリ(sca-template-trial、spring-boot-starter 2.5.14のみ)で試した結果。Maven依存関係送信のあと、推移的依存のアラートが30件出た(snakeyaml CVE-2022-1471 を含む)。
